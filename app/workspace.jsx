@@ -38,7 +38,21 @@ export default function Gate({ Dashboard }) {
 function Login({ recovery, done, demo }) {
   const [mode, M] = useState("Sign in"),
     [msg, S] = useState(""),
+    [canResend, resend] = useState(false),
     [busy, B] = useState(false);
+  useEffect(() => {
+    const params = new URLSearchParams(location.hash.slice(1));
+    if (!params.has("error") && !params.has("error_code")) return;
+    history.replaceState(
+      history.state,
+      "",
+      location.pathname + location.search,
+    );
+    S(
+      "This link is invalid or expired. Request a new confirmation email or use Forgot password.",
+    );
+    resend(true);
+  }, []);
   async function submit(e) {
     e.preventDefault();
     B(true);
@@ -47,7 +61,20 @@ function Login({ recovery, done, demo }) {
       email = f.get("email")?.trim(),
       password = f.get("password");
     try {
-      if (recovery) {
+      if (e.nativeEvent.submitter?.value === "resend") {
+        const input = e.currentTarget.elements.namedItem("email");
+        if (!input.reportValidity()) return;
+        await check(
+          db.auth.resend({
+            type: "signup",
+            email,
+            options: { emailRedirectTo: location.origin },
+          }),
+        );
+        S(
+          "If your account needs confirmation, check your inbox for the new link.",
+        );
+      } else if (recovery) {
         await check(db.auth.updateUser({ password }));
         done();
       } else if (mode === "Sign in")
@@ -61,6 +88,7 @@ function Login({ recovery, done, demo }) {
           }),
         );
         S("Check your email to confirm your account.");
+        resend(true);
       } else {
         await check(
           db.auth.resetPasswordForEmail(email, { redirectTo: location.origin }),
@@ -68,6 +96,7 @@ function Login({ recovery, done, demo }) {
         S("Check your email for a password reset link.");
       }
     } catch (err) {
+      if (err.code === "email_not_confirmed") resend(true);
       S(err.message);
     } finally {
       B(false);
@@ -101,28 +130,35 @@ function Login({ recovery, done, demo }) {
               />
             </label>
           )}
-          <button className="primary" disabled={busy}>
+          <button type="submit" className="primary" disabled={busy}>
             {recovery ? "Update password" : mode}
           </button>
+          {canResend && !recovery && mode !== "Forgot password" && (
+            <button type="submit" value="resend" formNoValidate disabled={busy}>
+              Resend confirmation email
+            </button>
+          )}
         </form>
         {!recovery && (
           <>
-            <button
-              onClick={async () => {
-                try {
-                  await check(
-                    db.auth.signInWithOAuth({
-                      provider: "google",
-                      options: { redirectTo: location.origin },
-                    }),
-                  );
-                } catch (e) {
-                  S(e.message);
-                }
-              }}
-            >
-              Continue with Google
-            </button>
+            {process.env.NEXT_PUBLIC_GOOGLE_ENABLED === "true" && (
+              <button
+                onClick={async () => {
+                  try {
+                    await check(
+                      db.auth.signInWithOAuth({
+                        provider: "google",
+                        options: { redirectTo: location.origin },
+                      }),
+                    );
+                  } catch (e) {
+                    S(e.message);
+                  }
+                }}
+              >
+                Continue with Google
+              </button>
+            )}
             {["Sign in", "Sign up", "Forgot password"]
               .filter((x) => x !== mode)
               .map((x) => (

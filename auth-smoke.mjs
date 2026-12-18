@@ -33,6 +33,7 @@ try {
     rows = [],
     name = "";
   let linked = [];
+  let resent;
   await p.route("https://isolation.invalid/**", async (route) => {
     let req = route.request(),
       path = new URL(req.url()).pathname,
@@ -44,6 +45,10 @@ try {
     };
     let send = (json) => route.fulfill({ headers, json });
     if (req.method() === "OPTIONS") return send({});
+    if (path.endsWith("/resend")) {
+      resent = body();
+      return send({});
+    }
     if (path.endsWith("/token")) {
       let { email } = body();
       uid = email[0];
@@ -107,7 +112,7 @@ try {
   });
   for (let i = 0; i < 50; i++) {
     try {
-      await p.goto("http://127.0.0.1:3034", { timeout: 60000 });
+      await p.goto("http://127.0.0.1:3034/#error=access_denied&error_code=otp_expired", { timeout: 60000 });
       break;
     } catch {
       await new Promise((r) => setTimeout(r, 500));
@@ -121,6 +126,14 @@ try {
     await p.getByText(email, { exact: true }).waitFor();
   }
   p.on("dialog", (d) => d.accept());
+  await p.getByText(/invalid or expired/).waitFor();
+  assert.equal(new URL(p.url()).hash, "");
+  await p.getByLabel("Email", { exact: true }).fill("a@example.org");
+  await click("Resend confirmation email");
+  await p.getByText(/check your inbox/).waitFor();
+  assert.equal(resent.type, "signup");
+  assert.equal(resent.email, "a@example.org");
+  assert.equal(await p.getByText("Continue with Google").count(), 0);
   await login("a@example.org");
   await p.getByPlaceholder("Workspace name").fill("Private A");
   await click("Create workspace");
