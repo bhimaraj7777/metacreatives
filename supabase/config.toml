@@ -1,0 +1,11 @@
+project_id = "meta-creative-score"
+
+# Handlers validate user JWTs, worker credentials and webhook signatures internally.
+[functions.meta-ads]
+verify_jwt = false
+
+[functions.creative-analysis]
+verify_jwt = false
+
+[functions.operations]
+verify_jwt = false

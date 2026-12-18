@@ -1,5 +1,15 @@
 # Production release
 
+## Supabase production
+
+The [Supabase workflow](https://github.com/bhimaraj7777/metacreatives/actions/workflows/supabase.yml) runs on pushes to main. Configure SUPABASE_ACCESS_TOKEN as an Actions repository secret scoped to hskonedcdmvmjwiyqjrt with database write, pooling configuration read, projects read, production branch read and Edge Functions read/write. Restrict push access and review workflow changes before merging.
+
+Add new SQL as supabase/migrations/YYYYMMDDHHMMSS_description.sql in increasing UTC order. The first ten files mirror hosted history. Never edit applied migrations or replay the legacy root SQL. Keep changes backward compatible because Vercel builds independently.
+
+Edit the function sources in meta, ai and operations. The preparation script packages them under supabase/functions with their shared dependencies. The workflow runs tests, previews and applies pending migrations, deploys all three named functions without pruning, then checks scheduler health. Existing handler authentication stays in place. Provider secrets stay in Supabase.
+
+If a release fails, check the job logs and migration history. A failed function deployment can leave SQL already applied. Use a corrective migration for database changes, or revert the affected function code. Re-run the workflow on the latest main commit after fixing credentials or connectivity.
+
 Vercel builds the Next.js application automatically when changes reach `main` in [bhimaraj7777/metacreatives](https://github.com/bhimaraj7777/metacreatives). Check the commit hash and Production status in [Deployments](https://vercel.com/meta-creative-score/meta-creative-score/deployments), then check the live health endpoint. Supabase migrations and Edge Functions are deployed separately.
 
 [Live application](https://meta-creative-score.vercel.app) · [Health](https://meta-creative-score.vercel.app/api/health) · [Vercel deployment](https://vercel.com/meta-creative-score/meta-creative-score/AynUrGTbm1FKAwjcBNfoPtqKz7eQ)

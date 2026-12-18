@@ -1,0 +1,41 @@
+name: Supabase production
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: supabase-production
+  cancel-in-progress: false
+jobs:
+  production:
+    if: github.ref == 'refs/heads/main' && github.repository == 'bhimaraj7777/metacreatives'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - run: |
+          npm ci --ignore-scripts
+          npm test
+          node scripts/prepare-supabase.mjs
+          npm install --prefix "$RUNNER_TEMP/cli" supabase@3.7.0 --no-audit --no-fund
+          echo "$RUNNER_TEMP/cli/node_modules/.bin" >> "$GITHUB_PATH"
+      - name: Check current main and deploy
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          REF: hskonedcdmvmjwiyqjrt
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          : "${SUPABASE_ACCESS_TOKEN:?Missing repository secret SUPABASE_ACCESS_TOKEN}"
+          head=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          test "$head" = "$GITHUB_SHA" || { echo "Refusing stale commit"; exit 1; }
+          supabase db push --remote="$REF" --skip-vault --dry-run
+          supabase db push --remote="$REF" --skip-vault --yes
+          supabase functions deploy meta-ads creative-analysis operations --remote="$REF" --use-api --yes
+      - name: Check database and scheduler
+        run: |
+          curl --retry 3 --retry-all-errors -fsS https://hskonedcdmvmjwiyqjrt.supabase.co/functions/v1/operations | jq -e '.database == true and .worker == true and .workerErrors == 0'
