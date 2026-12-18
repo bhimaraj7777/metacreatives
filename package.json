@@ -1,0 +1,39 @@
+{
+  "name": "outputs",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test test.mjs isolation.test.mjs meta.test.mjs strategy.test.mjs operations.test.mjs",
+    "dev": "next dev --webpack -H 127.0.0.1",
+    "build": "next build --webpack",
+    "start": "next start"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "jszip": "^3.10.2",
+    "lucide-react": "^1.94.0",
+    "next": "^16.5.3",
+    "papaparse": "^5.7.2",
+    "playwright": "^1.66.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "read-excel-file": "^9.3.29",
+    "recharts": "^3.11.3",
+    "typescript": "^7.0.2",
+    "write-excel-file": "^4.1.17"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "prettier": "^3.10.3"
+  },
+  "overrides": {
+    "minimatch": "11.0.10"
+  }
+}

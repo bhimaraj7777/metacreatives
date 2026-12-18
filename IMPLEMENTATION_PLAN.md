@@ -1,0 +1,5 @@
+# Delivery status
+1. Local MVP implemented in part. Expand dashboard metrics and chart types, add saved filters, score bands, configurable weights and thresholds, historical benchmarks, robust date parsing, video diagnostics, true creative deduplication and branded report layouts.
+2. Staging adapters present. Validate Supabase authentication, recovery, membership and RLS with distinct users. Normalize entities, add cloud media storage and deletion policies. Verify Meta permissions, verify incremental jobs and token exchange with real credentials, then implement creative retrieval and supported breakdowns.
+3. Local analysis, tag comparisons, downloadable briefs and optional AI with image and sampled video inputs implemented. Verify live model responses with authorized credentials. Future work includes automatic transcripts, versioned brief history and larger cohort analysis.
+4. Subscription adapters, limits, branded reports, schedules and health checks are in place. Test real payment and delivery providers, set up incident paging and complete a production security review before launch.

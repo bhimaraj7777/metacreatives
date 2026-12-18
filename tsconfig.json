@@ -1,0 +1,56 @@
+{
+  "compilerOptions": {
+    "target": "ES2017",
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
+    "allowJs": true,
+    "skipLibCheck": true,
+    "strict": false,
+    "noEmit": true,
+    "incremental": true,
+    "module": "esnext",
+    "esModuleInterop": true,
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "react-jsx",
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ]
+  },
+  "include": [
+    "next-env.d.ts",
+    ".next/types/**/*.ts",
+    ".next/dev/types/**/*.ts",
+    "**/*.mts",
+    "**/*.ts",
+    "**/*.tsx",
+    ".next-phase2/types/**/*.ts",
+    ".next-phase2/dev/types/**/*.ts",
+    ".next-auth-test/types/**/*.ts",
+    ".next-auth-test/dev/types/**/*.ts",
+    ".next-cloud/types/**/*.ts",
+    ".next-cloud/dev/types/**/*.ts",
+    ".next-meta/types/**/*.ts",
+    ".next-meta/dev/types/**/*.ts",
+    ".next-release/types/**/*.ts",
+    ".next-release/dev/types/**/*.ts",
+    ".next-studio/types/**/*.ts",
+    ".next-studio/dev/types/**/*.ts",
+    ".next-phase3/types/**/*.ts",
+    ".next-phase3/dev/types/**/*.ts",
+    ".next-phase4/types/**/*.ts",
+    ".next-phase4/dev/types/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "meta",
+    "ai",
+    "operations"
+  ]
+}
