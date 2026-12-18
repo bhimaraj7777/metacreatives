@@ -1,5 +1,7 @@
 # Production release
 
+Vercel builds the Next.js application automatically when changes reach `main` in [bhimaraj7777/metacreatives](https://github.com/bhimaraj7777/metacreatives). Check the commit hash and Production status in [Deployments](https://vercel.com/meta-creative-score/meta-creative-score/deployments), then check the live health endpoint. Supabase migrations and Edge Functions are deployed separately.
+
 [Live application](https://meta-creative-score.vercel.app) · [Health](https://meta-creative-score.vercel.app/api/health) · [Vercel deployment](https://vercel.com/meta-creative-score/meta-creative-score/AynUrGTbm1FKAwjcBNfoPtqKz7eQ)
 
 Production passed the same health, nonce, framing and environment file checks as the local build. The live demo smoke test passed including Excel export and mobile layout. Email flows still need verification. The application requests the origin https://meta-creative-score.vercel.app for Auth redirects.
