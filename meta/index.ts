@@ -1,5 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.1";
-import { fields, normalize, pages, windowFor } from "./graph.mjs";
+import { fields, normalize, pages, verifyReadAccess, windowFor } from "./graph.mjs";
 const env = (k: string) => Deno.env.get(k) || "";
 const base = env("SUPABASE_URL"),
   callback = base + "/functions/v1/meta-ads";
@@ -73,6 +73,7 @@ async function access(user: string) {
       body,
     ),
   );
+  await verifyReadAccess(root, token, secret);
   return { token, rev: c.revision };
 }
 async function exchange(params: Record<string, string>) {
@@ -152,6 +153,7 @@ async function oauth(req: Request) {
       grant_type: "fb_exchange_token",
       fb_exchange_token: token.access_token,
     });
+  await verifyReadAccess(root, token.access_token, secret);
   const user_id = session.user_id;
   const grant = crypto.randomUUID();
   await check(
@@ -171,6 +173,9 @@ async function oauth(req: Request) {
     {
       headers: {
         "Content-Type": "text/plain",
+        "Referrer-Policy": "no-referrer",
+        "X-Content-Type-Options": "nosniff",
+        "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
         "Cache-Control": "no-store",
         "Set-Cookie":
           "__Host-mcs=; HttpOnly; Secure; SameSite=Lax; Max-Age=0; Path=/",
@@ -254,6 +259,8 @@ Deno.serve(async (req) => {
       error,
     } = await db.auth.getUser(jwt);
     if (error || !user) return failure("Sign in", 401);
+    if (!user.email_confirmed_at || !user.email)
+      return failure("Confirm your email first", 403);
     const u = user.id;
     const owner = await check(
       db

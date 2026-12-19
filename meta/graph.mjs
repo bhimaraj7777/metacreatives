@@ -87,6 +87,19 @@ export function normalize(r, unit) {
     if (v != null && v !== "" && Number.isFinite(Number(v))) row[k] = Number(v);
   return row;
 }
+// Enforce the actual grant, including when Login for Business overrides scope.
+export async function verifyReadAccess(root, token, secret, send = fetch) {
+  const rows = await pages(root, "me/permissions", { fields: "permission,status" }, token, secret, send);
+  let read = false;
+  for (const row of rows) {
+    if (row?.status === "declined" || row?.status === "expired") continue;
+    if (row?.status !== "granted" || !["ads_read", "public_profile"].includes(row.permission))
+      throw Error("Reconnect Meta");
+    if (row.permission === "ads_read") read = true;
+  }
+  if (!read) throw Error("Reconnect Meta");
+}
+
 export async function pages(
   root,
   path,

@@ -154,6 +154,8 @@ async function run(row: any) {
               .select("id")
               .eq("id", row.id)
               .eq("lease", row.lease)
+              .eq("workspace_id", w)
+              .eq("recipient", row.recipient)
               .eq("enabled", true)
               .maybeSingle(),
           );
